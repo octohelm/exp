@@ -46,3 +46,37 @@ func TestConcat(t *testing.T) {
 		})
 	})
 }
+
+func TestConcat2(t *testing.T) {
+	t.Run("合并多个 Seq2 序列", func(t *testing.T) {
+		seq0 := xiter.OfPair(xiter.Pair[int, string]{K: 1, V: "a"})
+		seq1 := xiter.OfPair(xiter.Pair[int, string]{K: 2, V: "b"})
+
+		seq := xiter.Concat2(seq0, seq1)
+
+		var keys []int
+		for k := range seq {
+			keys = append(keys, k)
+		}
+
+		Then(t, "序列应按顺序连接",
+			Expect(keys, Equal([]int{1, 2})),
+		)
+	})
+
+	t.Run("包含空序列的合并", func(t *testing.T) {
+		seq0 := xiter.OfPair[int, string]()
+		seq1 := xiter.OfPair(xiter.Pair[int, string]{K: 1, V: "a"})
+
+		seq := xiter.Concat2(seq0, seq1)
+
+		var keys []int
+		for k := range seq {
+			keys = append(keys, k)
+		}
+
+		Then(t, "空序列不应影响合并结果",
+			Expect(keys, Equal([]int{1})),
+		)
+	})
+}

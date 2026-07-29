@@ -32,3 +32,21 @@ func TestMerge(t *testing.T) {
 		)
 	})
 }
+
+func TestMerge2(t *testing.T) {
+	seq0 := xiter.OfPair(xiter.Pair[int, string]{K: 0, V: "a"})
+	seq1 := xiter.OfPair(xiter.Pair[int, string]{K: 1, V: "b"})
+
+	merged := xiter.Merge2(seq1, seq0)
+
+	t.Run("基础合并结果校验", func(t *testing.T) {
+		m := make(map[int]string)
+		for k, v := range merged {
+			m[k] = v
+		}
+
+		Then(t, "合并后的集合应包含所有键值对",
+			Expect(m, Equal(map[int]string{0: "a", 1: "b"})),
+		)
+	})
+}

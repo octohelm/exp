@@ -48,3 +48,41 @@ func TestTake(t *testing.T) {
 		)
 	})
 }
+
+func TestTake2(t *testing.T) {
+	src := xiter.OfPair(
+		xiter.Pair[int, string]{K: 0, V: "a"},
+		xiter.Pair[int, string]{K: 1, V: "b"},
+		xiter.Pair[int, string]{K: 2, V: "c"},
+	)
+
+	t.Run("基础截取逻辑", func(t *testing.T) {
+		values := xiter.Take2(src, 2)
+
+		var keys []int
+		for k := range values {
+			keys = append(keys, k)
+		}
+
+		Then(t, "应仅产出前两个元素的键",
+			Expect(keys, Equal([]int{0, 1})),
+		)
+	})
+
+	t.Run("截取 0 或负数", func(t *testing.T) {
+		count0 := 0
+		for range xiter.Take2(src, 0) {
+			count0++
+		}
+
+		countNeg := 0
+		for range xiter.Take2(src, -1) {
+			countNeg++
+		}
+
+		Then(t, "应返回空序列",
+			Expect(count0, Equal(0)),
+			Expect(countNeg, Equal(0)),
+		)
+	})
+}

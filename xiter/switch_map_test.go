@@ -54,3 +54,26 @@ func TestSwitchMap(t *testing.T) {
 		}
 	})
 }
+
+func TestSwitchMap2(t *testing.T) {
+	src := xiter.OfPair(
+		xiter.Pair[int, string]{K: 0, V: "a"},
+		xiter.Pair[int, string]{K: 1, V: "b"},
+	)
+
+	mapped := xiter.SwitchMap2(src, func(k int, v string) iter.Seq2[string, string] {
+		if k%2 == 0 {
+			return xiter.OfPair(xiter.Pair[string, string]{K: v, V: "even"})
+		}
+		return xiter.OfPair(xiter.Pair[string, string]{K: v, V: "odd"})
+	})
+
+	m := make(map[string]string)
+	for k, v := range mapped {
+		m[k] = v
+	}
+
+	Then(t, "转换后的键值应符合条件分支逻辑",
+		Expect(m, Equal(map[string]string{"a": "even", "b": "odd"})),
+	)
+}

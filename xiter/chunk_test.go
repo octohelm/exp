@@ -86,3 +86,40 @@ func FuzzChunk(f *testing.F) {
 		)
 	})
 }
+
+func TestChunk2(t *testing.T) {
+	t.Run("基础分块测试", func(t *testing.T) {
+		src := xiter.OfPair(
+			xiter.Pair[int, string]{K: 0, V: "a"},
+			xiter.Pair[int, string]{K: 1, V: "b"},
+			xiter.Pair[int, string]{K: 2, V: "c"},
+			xiter.Pair[int, string]{K: 3, V: "d"},
+		)
+		chunked := xiter.Chunk2(src, 3)
+
+		chunks := slices.Collect(chunked)
+
+		Then(t, "数据应按指定大小分块，且处理末尾余数",
+			Expect(len(chunks), Equal(2)),
+			Expect(chunks[0], Equal([]xiter.Pair[int, string]{
+				{K: 0, V: "a"},
+				{K: 1, V: "b"},
+				{K: 2, V: "c"},
+			})),
+			Expect(chunks[1], Equal([]xiter.Pair[int, string]{
+				{K: 3, V: "d"},
+			})),
+		)
+	})
+
+	t.Run("空序列", func(t *testing.T) {
+		src := xiter.OfPair[int, string]()
+		chunked := xiter.Chunk2(src, 5)
+
+		chunks := slices.Collect(chunked)
+
+		Then(t, "空序列应返回 nil",
+			Expect(chunks, Be(cmp.Nil[[][]xiter.Pair[int, string]]())),
+		)
+	})
+}

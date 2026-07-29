@@ -14,3 +14,14 @@ func Filter[V any](seq iter.Seq[V], filter func(e V) bool) iter.Seq[V] {
 		}
 	}
 }
+
+// Filter2 保留满足条件的键值对。
+func Filter2[K, V any](seq iter.Seq2[K, V], filter func(K, V) bool) iter.Seq2[K, V] {
+	return func(yield func(K, V) bool) {
+		for k, v := range seq {
+			if filter(k, v) && !yield(k, v) {
+				return
+			}
+		}
+	}
+}

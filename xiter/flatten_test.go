@@ -48,3 +48,24 @@ func TestFlatten(t *testing.T) {
 		}
 	})
 }
+
+func TestFlatten2(t *testing.T) {
+	src1 := OfPair(
+		Pair[int, string]{K: 0, V: "a"},
+		Pair[int, string]{K: 1, V: "b"},
+	)
+	src2 := OfPair(
+		Pair[int, string]{K: 2, V: "c"},
+	)
+
+	flattenedSeq := Flatten2(Of(src1, src2))
+
+	var keys []int
+	for k := range flattenedSeq {
+		keys = append(keys, k)
+	}
+
+	Then(t, "扁平化后的键应符合预期",
+		Expect(keys, Equal([]int{0, 1, 2})),
+	)
+}

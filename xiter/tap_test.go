@@ -51,3 +51,25 @@ func TestTap(t *testing.T) {
 		}
 	})
 }
+
+func TestTap2(t *testing.T) {
+	src := xiter.OfPair(
+		xiter.Pair[int, string]{K: 0, V: "a"},
+		xiter.Pair[int, string]{K: 1, V: "b"},
+		xiter.Pair[int, string]{K: 2, V: "c"},
+	)
+
+	t.Run("副作用执行校验", func(t *testing.T) {
+		var observedKeys []int
+		tapped := xiter.Tap2(src, func(k int, v string) {
+			observedKeys = append(observedKeys, k)
+		})
+
+		for range tapped {
+		}
+
+		Then(t, "副作用应记录所有键",
+			Expect(observedKeys, Equal([]int{0, 1, 2})),
+		)
+	})
+}

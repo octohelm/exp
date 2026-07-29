@@ -48,3 +48,37 @@ func TestSkip(t *testing.T) {
 		)
 	})
 }
+
+func TestSkip2(t *testing.T) {
+	src := xiter.OfPair(
+		xiter.Pair[int, string]{K: 0, V: "a"},
+		xiter.Pair[int, string]{K: 1, V: "b"},
+		xiter.Pair[int, string]{K: 2, V: "c"},
+	)
+
+	t.Run("基础跳过逻辑", func(t *testing.T) {
+		values := xiter.Skip2(src, 1)
+
+		var keys []int
+		for k := range values {
+			keys = append(keys, k)
+		}
+
+		Then(t, "应跳过第一个元素",
+			Expect(keys, Equal([]int{1, 2})),
+		)
+	})
+
+	t.Run("跳过超过长度", func(t *testing.T) {
+		values := xiter.Skip2(src, 10)
+
+		count := 0
+		for range values {
+			count++
+		}
+
+		Then(t, "结果应为空序列",
+			Expect(count, Equal(0)),
+		)
+	})
+}
